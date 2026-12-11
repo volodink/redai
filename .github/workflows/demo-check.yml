@@ -1,0 +1,27 @@
+name: Demo configuration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  config:
+    runs-on: ubuntu-latest
+    env:
+      DEMO_SITE: 192.0.2.1
+      POSTGRES_PASSWORD: synthetic-ci-only-password
+      S3_ACCESS_KEY_ID: synthetic-ci-only-access
+      S3_SECRET_ACCESS_KEY: synthetic-ci-only-secret
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validate shell and proxy config
+        run: |
+          bash -n scripts/bootstrap-server.sh scripts/deploy-demo.sh scripts/ssh-deploy-wrapper.sh
+          docker pull caddy:2.11.9-alpine
+          export DEMO_AUTH_HASH="$(printf '%s\n' synthetic-fixture-password | docker run --rm -i caddy:2.11.9-alpine caddy hash-password)"
+          docker compose -f compose.demo.yaml config --quiet
+          docker run --rm -e DEMO_SITE -e DEMO_AUTH_HASH -v "$PWD/infrastructure/caddy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2.11.9-alpine caddy validate --config /etc/caddy/Caddyfile
+          docker compose -f compose.demo.yaml build caddy
