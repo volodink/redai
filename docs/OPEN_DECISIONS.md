@@ -5,7 +5,7 @@ The discovery baseline selects product capabilities; implementation details here
 | Area | To resolve |
 |---|---|
 | Brand | Naming collision/trademark/domain checks, final logo and asset licenses; RedAI working name |
-| Stack | Runtime/dependency versions and AGPL compatibility; reverse proxy, S3 implementation, backup tooling, MCP SDK/protocol/auth details |
+| Stack | Runtime/dependency versions and AGPL compatibility; reverse proxy, production S3 configuration/compatibility, backup tooling, MCP SDK/protocol/auth details |
 | Identity | LDAP mapping, role inheritance conflict semantics, OAuth2 flows/client registration, local recovery, TOTP enrollment |
 | Data | UUIDv7/alias scheme, custom-field storage/indexes, filter AST, issue concurrency, status progress and shared version semantics |
 | Governance | Critical action catalog, approval expiry/binding, classification levels and external model policy defaults |
