@@ -1,0 +1,101 @@
+# Standalone demo stack, never combine with compose.yaml.
+name: redai-demo
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: redai
+      POSTGRES_USER: redai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "redai", "-d", "redai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+  s3:
+    image: chrislusf/seaweedfs:4.57
+    command: ["mini", "-dir=/data"]
+    restart: unless-stopped
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?required}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?required}
+      S3_BUCKET: redai-attachments
+    volumes:
+      - seaweeddata:/data
+    networks: [storage]
+  api:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://redai:${POSTGRES_PASSWORD:?required}@postgres:5432/redai
+      REDIS_URL: redis://redis:6379/0
+      REDAI_DEV_MCP_ENABLED: "false"
+      REDAI_DEV_MCP_TOKEN: ""
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+    networks: [backend, edge]
+  worker:
+    build: ./backend
+    restart: unless-stopped
+    command: ["celery", "-A", "redai.jobs", "worker", "--loglevel=INFO"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+    networks: [backend]
+  beat:
+    build: ./backend
+    restart: unless-stopped
+    command: ["celery", "-A", "redai.jobs", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+    networks: [backend]
+  caddy:
+    build:
+      context: .
+      dockerfile: infrastructure/caddy/Dockerfile
+    restart: unless-stopped
+    environment:
+      DEMO_SITE: ${DEMO_SITE:?required}
+      DEMO_AUTH_HASH: ${DEMO_AUTH_HASH:?required}
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "${DEMO_HTTP_BIND:-0.0.0.0:80}:80"
+      - "${DEMO_HTTPS_BIND:-0.0.0.0:443}:443"
+    volumes:
+      - caddydata:/data
+      - caddyconfig:/config
+    networks: [edge]
+volumes:
+  pgdata:
+  seaweeddata:
+  caddydata:
+  caddyconfig:
+networks:
+  backend:
+    internal: true
+  storage:
+    internal: true
+  edge:

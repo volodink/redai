@@ -1,0 +1,36 @@
+{
+    admin off
+    auto_https disable_redirects
+}
+http://{$DEMO_SITE} {
+    redir https://{$DEMO_SITE}{uri} 308
+}
+https://{$DEMO_SITE} {
+    tls {
+        issuer acme {
+            dir https://acme-v02.api.letsencrypt.org/directory
+            profile shortlived
+        }
+    }
+    route {
+        basic_auth {
+            demo {$DEMO_AUTH_HASH}
+        }
+        header {
+            X-Content-Type-Options nosniff
+            X-Frame-Options DENY
+            Referrer-Policy no-referrer
+            Cache-Control "no-store"
+        }
+        handle /api/v1/health/live {
+            reverse_proxy api:8000 {
+                header_up -Authorization
+            }
+        }
+        @blocked path /api /api/* /mcp /mcp/* /docs /redoc /openapi.json
+        respond @blocked 404
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}
