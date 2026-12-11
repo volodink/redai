@@ -1,0 +1,407 @@
+{
+  "schema_version": 1,
+  "baseline": "0.1.0",
+  "status": "planning",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "area": "Product",
+      "scope": "MVP",
+      "statement": "Standalone Redmine-like project and issue management with AI connectivity and external MCP from day zero.",
+      "acceptance": "A clean installation works without Redmine or AI providers; authenticated MCP is available in the first foundation slice.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-002",
+      "area": "Deployment",
+      "scope": "MVP",
+      "statement": "Self-hosted single-instance product; no SaaS tenancy requirement.",
+      "acceptance": "An operator can deploy a private instance with no vendor account.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-003",
+      "area": "Stack",
+      "scope": "MVP",
+      "statement": "Python/FastAPI, React, PostgreSQL and S3-compatible attachment storage.",
+      "acceptance": "Metadata stays in PostgreSQL; attachment bytes reside in object storage.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-004",
+      "area": "Architecture",
+      "scope": "MVP",
+      "statement": "Modular monolith with shared application services for UI, REST, MCP and jobs.",
+      "acceptance": "All entry points enforce the same authorization and domain rules.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-005",
+      "area": "Identity",
+      "scope": "MVP",
+      "statement": "Local email/password authentication and LDAP/AD.",
+      "acceptance": "Local and directory users can authenticate; directory failure does not lock out local administration.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-006",
+      "area": "API identity",
+      "scope": "MVP",
+      "statement": "Personal access tokens, OAuth2 and service accounts with scopes, expiry, revocation and auditing.",
+      "acceptance": "Revoked or insufficiently scoped credentials cannot access REST or MCP operations.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-007",
+      "area": "Projects",
+      "scope": "MVP",
+      "statement": "Arbitrary nested projects and subprojects.",
+      "acceptance": "Create, browse and move a hierarchy without cycles; inherited permissions are enforced.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-008",
+      "area": "Trackers",
+      "scope": "MVP",
+      "statement": "Administrator-configurable trackers assigned to projects.",
+      "acceptance": "A project exposes only its enabled trackers.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-009",
+      "area": "Workflow",
+      "scope": "MVP",
+      "statement": "Configurable statuses with open/closed semantics and transitions by role and tracker.",
+      "acceptance": "Forbidden transitions fail in UI, REST and MCP.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-010",
+      "area": "RBAC",
+      "scope": "MVP",
+      "statement": "Custom roles, granular permissions, groups, multiple roles, project memberships, inheritance, public/private projects, global administrators.",
+      "acceptance": "A nonmember cannot retrieve private project data through any interface, search or export.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-011",
+      "area": "Issues",
+      "scope": "MVP",
+      "statement": "Title, description, tracker, project, status, author, assignee, priority, dates, subtasks, estimates, progress, watchers, attachments, comments, history, relations, custom fields, categories, target versions, privacy and actual time.",
+      "acceptance": "Issue CRUD, history and related records work under project and field permissions.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-012",
+      "area": "Custom fields",
+      "scope": "MVP",
+      "statement": "Universal custom fields initially for issues, projects, users, groups, versions and time entries.",
+      "acceptance": "Administrators can define fields and authorized clients can discover their schema.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-013",
+      "area": "Field types",
+      "scope": "MVP",
+      "statement": "Text, long text, integer, decimal, date, datetime, boolean, single/multiple choice, user/group/project/version/issue refs, URL, email, JSON and generic single/multiple entity refs; extensible validation.",
+      "acceptance": "Each supported type validates input and serializes consistently.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-014",
+      "area": "Field rules",
+      "scope": "MVP",
+      "statement": "Standard and custom field configuration: required/default/order/grouping, project/tracker visibility, length/range/regex, filtering, role read/write, status-dependent requirements/read-only and declarative conditional visibility.",
+      "acceptance": "Rules are enforced server-side for all entry points; hidden fields do not leak.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-015",
+      "area": "Search",
+      "scope": "MVP",
+      "statement": "FTS, standard/custom filters, sorting, grouping, columns, personal/shared saved queries, CSV, semantic and hybrid search, supported attachment/comment indexing and natural-language search through an optional AI provider; MCP access.",
+      "acceptance": "Permission-filtered lexical search works offline from AI; enabled semantic search cannot return inaccessible content.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-016",
+      "area": "AI gateway",
+      "scope": "MVP",
+      "statement": "Use an existing optional gateway (LiteLLM-compatible) instead of building a provider router; configure chat and embedding models independently.",
+      "acceptance": "A compatible endpoint can be configured or disabled without disabling core issue management.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-017",
+      "area": "Built-in AI agent",
+      "scope": "Post-MVP",
+      "statement": "Native contextual chat, tool actions, multistep execution and confirmation.",
+      "acceptance": "Not a prerequisite for MVP; external MCP clients remain supported.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-018",
+      "area": "Notifications",
+      "scope": "MVP",
+      "statement": "In-app notifications, SMTP and outgoing webhooks.",
+      "acceptance": "Authorized subscriptions receive events; delivery failures are visible and retryable.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-019",
+      "area": "Jobs",
+      "scope": "MVP",
+      "statement": "Redis, Celery workers and Celery Beat for asynchronous and scheduled work.",
+      "acceptance": "Failed jobs can be observed and retried without duplicate domain mutations.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-020",
+      "area": "UX",
+      "scope": "MVP",
+      "statement": "Modern Redmine plus modern task manager; Jira-like navigation, configurable table, Kanban drag/drop, split view, inline edits, command palette, hotkeys, responsive UI, configurable dashboard and themes; default SynthWave '84; light/dark/hybrid variants.",
+      "acceptance": "The same issue list and details are usable in all themes; permitted status changes work from table and board.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-021",
+      "area": "UI stack",
+      "scope": "MVP",
+      "statement": "shadcn/ui and Tailwind CSS on React.",
+      "acceptance": "Reusable accessible components consume semantic theme tokens.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-022",
+      "area": "Editor",
+      "scope": "MVP",
+      "statement": "Hybrid WYSIWYG/Markdown with Markdown canonical, tables, code, checklists, pasted images/attachments, mentions, issue links and Mermaid.",
+      "acceptance": "Supported Markdown round-trips without silent data loss; unsafe rendered content is sanitized.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-023",
+      "area": "Wiki",
+      "scope": "Post-MVP",
+      "statement": "Modern hierarchical wiki/knowledge base with history, RBAC, lexical/semantic search and MCP/RAG.",
+      "acceptance": "MVP knowledge sources are issues, comments and attachments; no wiki module required.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-024",
+      "area": "Time",
+      "scope": "MVP",
+      "statement": "Manual time logging, estimates, actual totals, configurable activities, user/project/period reports, filters/grouping, CSV, custom fields, REST and MCP.",
+      "acceptance": "Users log authorized time and totals reconcile with reports.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-025",
+      "area": "Planning",
+      "scope": "MVP",
+      "statement": "Start/due dates, target and shared versions, progress, roadmap, Gantt, calendar, dependencies; Kanban.",
+      "acceptance": "A saved project plan renders authorized dates and dependencies consistently.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-026",
+      "area": "Audit",
+      "scope": "MVP",
+      "statement": "Entity history and system audit including before/after changes, configuration/RBAC/auth events, actor, channel, token/tool and correlation ID, retention, filtering/export, append-only application log and secret redaction.",
+      "acceptance": "An MCP mutation produces attributable entity history and security audit without token secrets.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-027",
+      "area": "Extensibility",
+      "scope": "MVP",
+      "statement": "Internal module, permission, field-type, MCP tool and event registries with hooks and interfaces.",
+      "acceptance": "A new module can register capabilities without duplicating transport business logic.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-028",
+      "area": "Localization",
+      "scope": "MVP",
+      "statement": "English, Russian and Latvian, external translations, per-user language/timezone, UTC storage, locale formats and language-independent API/MCP identifiers.",
+      "acceptance": "Changing locale changes UI labels, not identifiers or stored timestamps.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-029",
+      "area": "Operations",
+      "scope": "MVP",
+      "statement": "Production-oriented Docker Compose, images, environment settings, migrations, TLS reverse proxy, health checks, backup/restore, upgrades, external PG/Redis/S3/gateway, structured logs, Prometheus and OpenTelemetry.",
+      "acceptance": "Documented deployment/upgrade/restore is tested with secrets excluded from repository.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-030",
+      "area": "Compatibility",
+      "scope": "MVP",
+      "statement": "Clean install with own schema and API; no Redmine migration or Redmine REST compatibility.",
+      "acceptance": "No dependency on existing Redmine databases or APIs.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-031",
+      "area": "MCP",
+      "scope": "MVP",
+      "statement": "Full user-level MCP tools, resources and prompts for projects/issues, comments, relations/subtasks, attachments, time, custom fields/schema, search and action discovery; admin mutations later.",
+      "acceptance": "Authorized external clients can discover and execute user workflows; forbidden actions are denied.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-032",
+      "area": "AI governance",
+      "scope": "MVP",
+      "statement": "RBAC plus scopes, client/project/operation policy, rate limits, dry run, human approval for critical actions, kill switch and audit.",
+      "acceptance": "A critical action cannot execute without applicable approval and fresh authorization; kill switch stops governed calls.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-033",
+      "area": "Automation",
+      "scope": "MVP",
+      "statement": "No internal rule automation engine; domain events, webhooks, APIs/MCP and jobs enable external automation.",
+      "acceptance": "An external automation can consume a webhook and perform scoped actions.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-034",
+      "area": "Open source",
+      "scope": "MVP",
+      "statement": "Fully open source: no closed enterprise modules or mandatory subscription; external paid providers optional.",
+      "acceptance": "All required product components and docs are available without proprietary feature gates.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-035",
+      "area": "License",
+      "scope": "MVP",
+      "statement": "GNU AGPL version 3; verify dependency compatibility.",
+      "acceptance": "Repository includes canonical AGPL v3 license; release review checks dependencies.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-036",
+      "area": "Repository",
+      "scope": "MVP",
+      "statement": "GitHub monorepo with backend, frontend, infrastructure, docs, tests, scripts, CI and contribution/agent instructions.",
+      "acceptance": "One repository holds shared contracts, migrations and source of truth.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-037",
+      "area": "Quality",
+      "scope": "MVP",
+      "statement": "Strict typing, unit/integration/E2E/API/MCP/migration tests, >=80% coverage target, permission/privacy tests, performance checks, SAST, dependency/license/SBOM and CI gates.",
+      "acceptance": "Critical security regressions fail CI; coverage and test evidence are published.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-038",
+      "area": "Delivery",
+      "scope": "MVP",
+      "statement": "Foundation then end-to-end vertical slices, MCP from day zero and each relevant slice.",
+      "acceptance": "Each slice meets shared Definition of Done before release.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-039",
+      "area": "AI-first development",
+      "scope": "MVP",
+      "statement": "AI agents implement code/tests/docs under human product, architecture, review and release ownership.",
+      "acceptance": "Agents follow AGENTS.md, trace work to requirements and do not self-approve releases.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-040",
+      "area": "Dogfooding",
+      "scope": "MVP",
+      "statement": "Move project tracking from GitHub Issues to RedAI early after auth/RBAC, projects, issues/workflow, comments/history, basic time, MCP and backup are usable.",
+      "acceptance": "Team and scoped agents can manage real work with tested restore before switching.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-041",
+      "area": "SCM",
+      "scope": "MVP",
+      "statement": "GitHub, GitLab, Gitea integration; project repositories, commit issue links, branches, PR/MR, CI status, incoming webhooks and API/MCP.",
+      "acceptance": "Signed/verified provider events link to authorized issues and deduplicate replays.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-042",
+      "area": "Docs",
+      "scope": "MVP",
+      "statement": "Docs as code, Markdown/MkDocs Material, user/admin/dev/API/MCP documentation, ADRs, machine-readable requirements, traceability, modular agent guidance, CI validation, OpenAPI/JSON Schema and llms.txt exports.",
+      "acceptance": "Requirements have stable IDs and tests/tasks can reference them.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-043",
+      "area": "Scale targets",
+      "scope": "MVP",
+      "statement": "Design/validate for 10k users, 500 concurrent users, 10k projects, 1M issues, 1TB attachments, 250 concurrent MCP clients.",
+      "acceptance": "A documented workload and benchmark report validates or records gaps; targets are not current capacity claims.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-044",
+      "area": "Disaster recovery",
+      "scope": "MVP",
+      "statement": "PostgreSQL PITR, S3 backup/versioning, coordinated restoration, scheduled backup, retention, verification, test restores and monitoring; RPO <=15 min and RTO <=4 h targets.",
+      "acceptance": "A recovery drill measures actual data loss and elapsed restore time.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-045",
+      "area": "Security/privacy",
+      "scope": "MVP",
+      "statement": "Security/privacy by design: OWASP ASVS L2 target, threat model, TLS, TOTP, sessions, password/brute-force controls, encrypted secrets, malware scanning, GDPR-oriented export/delete/retention, AI classification and project/field provider restrictions, prompt injection and RAG leakage defenses, telemetry off by default.",
+      "acceptance": "Security tests cover cross-project and field leakage, unsafe attachments and provider restrictions; no certification claim.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-046",
+      "area": "Identifiers",
+      "scope": "MVP",
+      "statement": "Immutable UUID, global sequential issue number and project-scoped key.",
+      "acceptance": "Global number/UUID resolve consistently; project moves preserve stable identity.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-047",
+      "area": "Lifecycle",
+      "scope": "MVP",
+      "statement": "Soft delete, archive, recycle bin, restore, retention/purge, dependencies, coordinated PG/S3/search deletion, audit and privacy erasure.",
+      "acceptance": "Deleted records are excluded from normal reads/search/MCP and eligible records can be restored or purged with permission.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-048",
+      "area": "Control Center",
+      "scope": "MVP",
+      "statement": "Administration for identity/access, projects, workflow, fields, themes, MCP/AI governance and approvals, integrations, jobs, indexing, health, backups, audit, retention and diagnostics.",
+      "acceptance": "Authorized administrators inspect and manage system settings and status without exposing secrets.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-049",
+      "area": "Personal workspace",
+      "scope": "MVP",
+      "statement": "Dashboard, assigned/created/watched/recent issues, favorites, recently viewed, saved queries, deadlines, notification center, calendar, quick create, configurable predefined widgets and landing page.",
+      "acceptance": "User preferences persist and dashboard queries respect permissions.",
+      "implementation_status": "not_started"
+    },
+    {
+      "id": "REQ-050",
+      "area": "Shared views",
+      "scope": "MVP",
+      "statement": "Universal Table/Kanban/Gantt/Calendar with shared filters, sorting/grouping/columns, personal/project/global scope, sharing with roles/groups, sidebar pins, cross-project and default views, REST/MCP execution, import/export.",
+      "acceptance": "Changing renderer preserves filter semantics; sharing never grants underlying data access.",
+      "implementation_status": "not_started"
+    }
+  ]
+}
