@@ -1,0 +1,76 @@
+name: Quality and supply chain
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  python-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install application and quality tools
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install -e './backend[dev]'
+          python -m pip install pip-audit cyclonedx-bom bandit
+      - name: Coverage gate
+        working-directory: backend
+        run: ../.venv/bin/python -m pytest --cov=redai --cov-fail-under=80 --cov-report=term-missing
+      - name: Python SBOM
+        run: |
+          mkdir -p reports
+          cyclonedx-py environment .venv/bin/python --output-format JSON --output-file reports/python.cdx.json
+      - name: Static analysis
+        run: bandit -r backend/src -f json -o reports/bandit.json
+      - name: Dependency audit
+        if: always()
+        run: |
+          mkdir -p reports
+          pip-audit --path .venv/lib/python3.12/site-packages --format json --output reports/pip-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: python-quality-reports
+          path: reports/
+          if-no-files-found: warn
+  node-quality:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Resolve/install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --ignore-scripts --no-audit --no-fund
+          else
+            npm install --ignore-scripts --no-audit --no-fund
+          fi
+      - name: Node SBOM
+        run: |
+          mkdir -p reports
+          npm sbom --sbom-format cyclonedx --package-lock-only > reports/node.cdx.json
+      - name: Dependency audit
+        if: always()
+        run: |
+          mkdir -p reports
+          npm audit --audit-level=high --json > reports/npm-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: node-quality-reports
+          path: frontend/reports/
+          if-no-files-found: warn
