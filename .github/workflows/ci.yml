@@ -36,17 +36,18 @@ jobs:
     runs-on: ubuntu-latest
     env:
       POSTGRES_PASSWORD: ci-only-postgres-password
-      S3_ROOT_USER: ci-only-user
-      S3_ROOT_PASSWORD: ci-only-s3-password
     steps:
       - uses: actions/checkout@v4
-      - name: Validate compose and boot smoke test
+      - name: Validate compose and core boot smoke test
         run: |
           docker compose config --quiet
           docker compose up --build -d --wait --wait-timeout 180
           curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8000/api/v1/health/ready
           curl --fail --retry 5 --retry-connrefused http://127.0.0.1:5173/
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/mcp)" = 401
+      - name: Compose diagnostics
+        if: failure()
+        run: docker compose ps && docker compose logs --tail=100
       - name: Cleanup
         if: always()
         run: docker compose down -v

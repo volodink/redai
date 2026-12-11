@@ -22,11 +22,12 @@ services:
       timeout: 3s
       retries: 20
   s3:
+    profiles: ["s3"]
     image: ${S3_DEV_IMAGE:-quay.io/minio/minio:latest}
     command: server /data --console-address ":9001"
     environment:
-      MINIO_ROOT_USER: ${S3_ROOT_USER:?Set S3_ROOT_USER in .env}
-      MINIO_ROOT_PASSWORD: ${S3_ROOT_PASSWORD:?Set S3_ROOT_PASSWORD in .env}
+      MINIO_ROOT_USER: ${S3_ROOT_USER:-}
+      MINIO_ROOT_PASSWORD: ${S3_ROOT_PASSWORD:-}
     volumes:
       - s3data:/data
     ports:
