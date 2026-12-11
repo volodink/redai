@@ -12,4 +12,4 @@ Read README.md, PRODUCT.md, MVP.md, REQUIREMENTS.yaml, ARCHITECTURE.md, SECURITY
 - Prefer English identifiers, docs and commit messages; UI translations EN/RU/LV. This docs-language convention is proposed for public OSS and can be changed by maintainer.
 - Do not claim features implemented, tests passed, standards met or capacity proven without evidence.
 
-The repository begins as planning documentation; do not invent commands, services or test results for absent code.
+The repository contains an early development scaffold, not complete MVP. See docs/BACKLOG.md and docs/requirements-map.json for issue traceability. Do not invent commands, services or test results for absent code.

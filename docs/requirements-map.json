@@ -1,0 +1,211 @@
+{
+  "schema_version": 1,
+  "repository": "volodink/redai",
+  "issues": [
+    {
+      "issue": 2,
+      "title": "P0-01: Dependency locks",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-003",
+        "REQ-036",
+        "REQ-037"
+      ]
+    },
+    {
+      "issue": 3,
+      "title": "P0-02: Quality and supply chain",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-035",
+        "REQ-037",
+        "REQ-045"
+      ]
+    },
+    {
+      "issue": 4,
+      "title": "P0-03: S3 compatibility",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-003",
+        "REQ-044",
+        "REQ-045"
+      ]
+    },
+    {
+      "issue": 5,
+      "title": "P0-04: Recovery",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-029",
+        "REQ-044",
+        "REQ-047"
+      ]
+    },
+    {
+      "issue": 6,
+      "title": "P0-05: UI foundation",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-020",
+        "REQ-021",
+        "REQ-028"
+      ]
+    },
+    {
+      "issue": 7,
+      "title": "P0-06: GitHub governance",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-036",
+        "REQ-037",
+        "REQ-039",
+        "REQ-042"
+      ]
+    },
+    {
+      "issue": 8,
+      "title": "P0-07: Traceability",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-038",
+        "REQ-039",
+        "REQ-040",
+        "REQ-042"
+      ]
+    },
+    {
+      "issue": 9,
+      "title": "P1: Identity and access",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-005",
+        "REQ-006",
+        "REQ-010",
+        "REQ-026",
+        "REQ-032",
+        "REQ-045"
+      ]
+    },
+    {
+      "issue": 10,
+      "title": "P2: Projects and workflow",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-007",
+        "REQ-008",
+        "REQ-009",
+        "REQ-010",
+        "REQ-027",
+        "REQ-030"
+      ]
+    },
+    {
+      "issue": 11,
+      "title": "P3: Issue core",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-011",
+        "REQ-022",
+        "REQ-024",
+        "REQ-026",
+        "REQ-046",
+        "REQ-047"
+      ]
+    },
+    {
+      "issue": 12,
+      "title": "Dogfood alpha",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-004",
+        "REQ-031",
+        "REQ-040",
+        "REQ-044",
+        "REQ-045"
+      ]
+    },
+    {
+      "issue": 13,
+      "title": "P4: Custom fields",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-012",
+        "REQ-013",
+        "REQ-014",
+        "REQ-027",
+        "REQ-050"
+      ]
+    },
+    {
+      "issue": 14,
+      "title": "P5: Notifications and integrations",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-018",
+        "REQ-019",
+        "REQ-026",
+        "REQ-031",
+        "REQ-032",
+        "REQ-033",
+        "REQ-041"
+      ]
+    },
+    {
+      "issue": 15,
+      "title": "P6: Search and gateway",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-015",
+        "REQ-016",
+        "REQ-031",
+        "REQ-045"
+      ]
+    },
+    {
+      "issue": 16,
+      "title": "P7: Planning and workspace",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-020",
+        "REQ-021",
+        "REQ-024",
+        "REQ-025",
+        "REQ-028",
+        "REQ-048",
+        "REQ-049",
+        "REQ-050"
+      ]
+    },
+    {
+      "issue": 17,
+      "title": "P8: MVP release validation",
+      "scope": "MVP",
+      "requirements": [
+        "REQ-002",
+        "REQ-029",
+        "REQ-034",
+        "REQ-035",
+        "REQ-037",
+        "REQ-038",
+        "REQ-042",
+        "REQ-043",
+        "REQ-044",
+        "REQ-045",
+        "REQ-047",
+        "REQ-048"
+      ]
+    },
+    {
+      "issue": 18,
+      "title": "Post-MVP: Native agent and wiki",
+      "scope": "Post-MVP",
+      "requirements": [
+        "REQ-017",
+        "REQ-023"
+      ]
+    }
+  ]
+}
