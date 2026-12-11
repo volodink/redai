@@ -29,3 +29,23 @@ body { margin: 0; background: var(--background); color: var(--foreground); font-
 .nav-active { background: color-mix(in srgb, var(--accent) 18%, var(--sidebar)); }
 select { background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* Semantic aliases for shadcn primitives across all four themes. */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--accent-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--muted);
+  --color-accent-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--accent);
+  --color-destructive: #b91c1c;
+  --radius-md: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+}
