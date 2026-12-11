@@ -1,0 +1,3 @@
+# Foundation quality gates
+
+Refs #3; REQ-035,037,045. Foundation CI continues to check lint, typing, contracts and Compose. Additional quality workflow enforces 80% backend coverage, runs Bandit static analysis, Python dependency audit and npm high/critical vulnerability gate, uploads CycloneDX SBOMs and reports. The Python audit scans the application/dev virtual environment, separate from scanner tools. Reports are evidence only after successful CI execution. Unrecognized packages, findings and licenses need human review. Scanner versions, image scanning, license-policy automation, frontend test coverage and verified lockfiles are still pending. Do not waive failures without owner-approved documented risk acceptance.
