@@ -1,0 +1,5 @@
+# Foundation recovery drill
+
+Refs #5; REQ-029,044,047. The CI drill creates two disposable databases and buckets in a fresh local stack. The fixture contains one metadata row and one S3 object, freezes writes, performs pg_dump custom-format and object export with checksums, restores to separate targets and verifies data/metadata consistency. It measures the tiny fixture restore and overall duration. No real data is accessed, source production credentials are not used, and only generated fixture targets are deleted. The workflow is explicitly local/disposable and must never be pointed at production.
+
+This is not a production backup utility. The drill does not preserve S3 version history, ACLs, metadata, or implement PITR, a transactionally consistent backup of live writes, encrypted offsite storage, retention, automated backup scheduling or validation at target scale. The RPO <=15 min/RTO <=4 h targets remain unverified. Next: specify coordinated recovery protocol and production tooling after the domain schema exists, run realistic restoration drills, and document operational recovery procedures. CI run results are the only evidence of successful execution.
