@@ -1,0 +1,3 @@
+# Dependency lock candidate workflow
+
+Related issue: #2 (REQ-003,036,037). This temporary pull-request workflow resolves actual dependencies on a network-enabled runner and checks Python and Node builds before producing public lockfile candidates. It has read-only repository permission and cannot push changes. Do not merge this intermediate workflow as a substitute for reviewed lockfiles. The intended final change will commit backend/uv.lock and frontend/package-lock.json, switch CI and Docker to locked installs, pin the uv tool and remove the temporary generation workflow. Image digest pinning, dependency audit and license review remain separate.
