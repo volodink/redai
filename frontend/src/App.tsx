@@ -69,8 +69,8 @@ export function App() {
             <span className="text-sm">RedAI / {t("home")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
-            <label className="text-sm">{t("language")} <select value={locale} onChange={e => { void i18n.changeLanguage(e.target.value); }}><option value="en">EN</option><option value="ru">RU</option><option value="lv">LV</option></select></label>
-            <label className="text-sm">{t("theme")} <select value={theme} onChange={e => setTheme(e.target.value as Theme)}>{themes.map(v => <option key={v} value={v}>{t(v)}</option>)}</select></label>
+            <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-language">{t("language")}</label><select id="redai-language" value={locale} onChange={e => { void i18n.changeLanguage(e.target.value); }}><option value="en">EN</option><option value="ru">RU</option><option value="lv">LV</option></select></div>
+            <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-theme">{t("theme")}</label><select id="redai-theme" value={theme} onChange={e => setTheme(e.target.value as Theme)}>{themes.map(v => <option key={v} value={v}>{t(v)}</option>)}</select></div>
           </div>
         </header>
         <section className="p-5">

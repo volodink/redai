@@ -1,4 +1,4 @@
-// Adapted from shadcn/ui (MIT), see ../../../../THIRD_PARTY_NOTICES.md.
+// Adapted from shadcn/ui (MIT), see ../../../THIRD_PARTY_NOTICES.md.
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "../../lib/utils"
