@@ -1,0 +1,3 @@
+# SeaweedFS S3 contract
+
+Refs #4; REQ-003,044,045. Existing signed CRUD and anonymous-denial check extended with an isolated disposable bucket, S3 versioning and historical reads, multipart upload (two parts), presigned GET and optional restart persistence check in CI. The restart test is opt-in and limited to the local Compose service; no external storage restart. Tests use synthetic data only and clean up their own bucket and versions. Do not interpret a passing check as production-wide compatibility or backup validation. Failures are retained as evidence and must be fixed, not skipped. Attachment integration, scoped production IAM/TLS and coordinated recovery remain pending.
