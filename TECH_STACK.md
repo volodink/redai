@@ -6,7 +6,7 @@
 | Backend | Python, FastAPI |
 | Frontend | React, shadcn/ui, Tailwind CSS |
 | Database | PostgreSQL |
-| Object storage | S3-compatible |
+| Object storage | S3-compatible; SeaweedFS development default (ADR-0006) |
 | Queue/scheduler | Redis, Celery, Celery Beat |
 | Model connectivity | Optional existing gateway, LiteLLM-compatible |
 | Deployment | Docker Compose |

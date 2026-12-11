@@ -1,0 +1,88 @@
+# Local development only. No TLS or production authentication.
+name: redai-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: redai
+      POSTGRES_USER: redai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redai -d redai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  s3:
+    image: ${S3_DEV_IMAGE:-chrislusf/seaweedfs:4.57}
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?Set S3_ACCESS_KEY_ID in .env}
+      AWS_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?Set S3_SECRET_ACCESS_KEY in .env}
+      S3_BUCKET: ${S3_BUCKET:-redai-attachments}
+    volumes:
+      - seaweeddata:/data
+    ports:
+      - "127.0.0.1:8333:8333"
+    networks:
+      - storage
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://redai:${POSTGRES_PASSWORD}@postgres:5432/redai
+      REDIS_URL: redis://redis:6379/0
+      REDAI_DEV_MCP_ENABLED: ${REDAI_DEV_MCP_ENABLED:-false}
+      REDAI_DEV_MCP_TOKEN: ${REDAI_DEV_MCP_TOKEN:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "redai.jobs", "worker", "--loglevel=INFO"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+  beat:
+    build: ./backend
+    command: ["celery", "-A", "redai.jobs", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+  web:
+    build: ./frontend
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5173:5173"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+volumes:
+  pgdata:
+  seaweeddata:
+networks:
+  storage:

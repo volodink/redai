@@ -1,3 +1,3 @@
 # Infrastructure
 
-Reserved for Docker Compose and operational tooling. No runnable configuration yet. See ../TECH_STACK.md and ../SECURITY.md.
+Local development Compose is at the repository root. See [Phase 0](../docs/specs/PHASE_0.md). Not production-ready.
