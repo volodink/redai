@@ -17,23 +17,40 @@ jobs:
           python-version: "3.12"
       - name: Install application and quality tools
         run: |
-          python -m venv .venv
-          .venv/bin/python -m pip install -e './backend[dev]'
-          python -m pip install pip-audit cyclonedx-bom bandit
+          python -m pip install uv==0.13.14 pip-audit==2.10.1 cyclonedx-bom==9.0.2 bandit==1.9.4
+          if [ -f backend/uv.lock ]; then
+            (cd backend && uv sync --locked --extra dev)
+          else
+            python -m venv backend/.venv
+            backend/.venv/bin/python -m pip install -e './backend[dev]'
+          fi
       - name: Coverage gate
         working-directory: backend
-        run: ../.venv/bin/python -m pytest --cov=redai --cov-fail-under=80 --cov-report=term-missing
+        run: ./.venv/bin/python -m pytest --cov=redai --cov-fail-under=80 --cov-report=term-missing
       - name: Python SBOM
         run: |
           mkdir -p reports
-          cyclonedx-py environment .venv/bin/python --output-format JSON --output-file reports/python.cdx.json
+          cyclonedx-py environment backend/.venv/bin/python --output-format JSON --output-file reports/python.cdx.json
       - name: Static analysis
         run: bandit -r backend/src -f json -o reports/bandit.json
       - name: Dependency audit
         if: always()
         run: |
           mkdir -p reports
-          pip-audit --path .venv/lib/python3.12/site-packages --format json --output reports/pip-audit.json
+          audit_status=0
+          pip-audit --path backend/.venv/lib/python3.12/site-packages --format json --output reports/pip-audit.json || audit_status=$?
+          if [ -s reports/pip-audit.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("reports/pip-audit.json").read_text())
+          for package in report.get("dependencies", []):
+              for finding in package.get("vulns", []):
+                  print(package["name"], package["version"], finding["id"],
+                        "fix:", ", ".join(finding.get("fix_versions", [])) or "not listed")
+          PY
+          fi
+          exit "$audit_status"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
