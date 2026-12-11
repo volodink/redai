@@ -1,0 +1,74 @@
+# Local development only. No TLS or production authentication.
+name: redai-dev
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: redai
+      POSTGRES_USER: redai
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U redai -d redai"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  s3:
+    image: ${S3_DEV_IMAGE:-quay.io/minio/minio:latest}
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${S3_ROOT_USER:?Set S3_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${S3_ROOT_PASSWORD:?Set S3_ROOT_PASSWORD in .env}
+    volumes:
+      - s3data:/data
+    ports:
+      - "127.0.0.1:9001:9001"
+      - "127.0.0.1:9000:9000"
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql://redai:${POSTGRES_PASSWORD}@postgres:5432/redai
+      REDIS_URL: redis://redis:6379/0
+      REDAI_DEV_MCP_ENABLED: ${REDAI_DEV_MCP_ENABLED:-false}
+      REDAI_DEV_MCP_TOKEN: ${REDAI_DEV_MCP_TOKEN:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health/ready', timeout=8)"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+  worker:
+    build: ./backend
+    command: ["celery", "-A", "redai.jobs", "worker", "--loglevel=INFO"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+  beat:
+    build: ./backend
+    command: ["celery", "-A", "redai.jobs", "beat", "--loglevel=INFO", "--schedule=/tmp/celerybeat-schedule"]
+    environment:
+      REDIS_URL: redis://redis:6379/0
+    depends_on:
+      redis: {condition: service_healthy}
+  web:
+    build: ./frontend
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "127.0.0.1:5173:5173"
+volumes:
+  pgdata:
+  s3data:

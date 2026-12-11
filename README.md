@@ -4,7 +4,7 @@
 
 RedAI is a standalone application inspired by Redmine's depth and modern Jira-like interaction patterns. It is not a Redmine plugin, a Jira plugin, or a hosted AI service. MCP and REST are first-class interfaces from day zero.
 
-> Status: Foundation v0.1.0 planning baseline. No runnable application yet. Capacity, security and recovery targets are not verified claims.
+> Status: Phase 0 engineering slice. Development scaffold only; runtime checks and review required. No product data workflows yet. Capacity, security and recovery targets are not verified claims.
 
 ## Start here
 
@@ -22,3 +22,7 @@ Self-hosting, complete open source, secure-by-default access, configurable workf
 Planned stack: Python/FastAPI, React/TypeScript, PostgreSQL, S3-compatible storage, Redis/Celery, optional LiteLLM-compatible gateway; Docker Compose.
 
 License: [GNU AGPL v3](LICENSE). Product name and logo are working branding; clearance is pending.
+
+## Development
+
+See [Phase 0 setup and limitations](docs/specs/PHASE_0.md). Local Compose only; no production deployment.

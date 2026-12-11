@@ -1,3 +1,3 @@
 # GitHub automation
 
-CI, issue/PR templates and release workflows will be added with foundation implementation. No active workflows yet.
+Foundation CI runs backend lint/typecheck/tests, frontend build and a local Compose smoke check. Security gates, release workflows and branch protection are not configured by this change.

@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+:root, :root[data-theme="synthwave"] {
+  color-scheme: dark;
+  --background: #262335; --surface: #2a2139; --foreground: #f5eefe;
+  --muted: #3b304d; --muted-foreground: #c5b8d7; --border: #514561;
+  --accent: #ff7edb; --accent-foreground: #262335;
+  --sidebar: #221d30; --sidebar-foreground: #f5eefe;
+}
+:root[data-theme="light"], :root[data-theme="hybrid"] {
+  color-scheme: light;
+  --background: #f5f6f8; --surface: #ffffff; --foreground: #18202c;
+  --muted: #edf0f4; --muted-foreground: #526071; --border: #d8dce2;
+  --accent: #b9132d; --accent-foreground: #ffffff;
+  --sidebar: #ffffff; --sidebar-foreground: #18202c;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #13151f; --surface: #1d202c; --foreground: #e8eaf0;
+  --muted: #303544; --muted-foreground: #bbc0cd; --border: #3c4353;
+  --accent: #ff7188; --accent-foreground: #13151f;
+  --sidebar: #13151f; --sidebar-foreground: #e8eaf0;
+}
+:root[data-theme="hybrid"] { --sidebar: #171827; --sidebar-foreground: #e8eaf0; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: system-ui, sans-serif; }
+.surface { background: var(--surface); }
+.sidebar { background: var(--sidebar); color: var(--sidebar-foreground); }
+.brand { background: var(--accent); color: var(--accent-foreground); }
+.nav-active { background: color-mix(in srgb, var(--accent) 18%, var(--sidebar)); }
+select { background: var(--surface); color: var(--foreground); border: 1px solid var(--border); border-radius: 6px; padding: 5px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

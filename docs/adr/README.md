@@ -8,5 +8,6 @@ Accepted means the product direction was selected during discovery; proposed imp
 | [0002](0002-ai-connectivity.md) | Accepted direction | Shared REST/MCP, optional gateway |
 | [0003](0003-design.md) | Accepted direction | Jira-like UI and theme system |
 | [0004](0004-delivery.md) | Accepted direction | Fully open AGPL v3, monorepo and vertical slices |
+| [0005](0005-phase-0-toolchain.md) | Proposed | First engineering slice and temporary dev gate |
 
 See [open decisions](../OPEN_DECISIONS.md). New ADRs: context, options, decision, consequences, status, requirement IDs and date.

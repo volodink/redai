@@ -1,0 +1,52 @@
+name: Foundation CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: mypy src
+      - run: pytest --cov=redai --cov-report=term-missing
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+  compose:
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_PASSWORD: ci-only-postgres-password
+      S3_ROOT_USER: ci-only-user
+      S3_ROOT_PASSWORD: ci-only-s3-password
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate compose and boot smoke test
+        run: |
+          docker compose config --quiet
+          docker compose up --build -d --wait --wait-timeout 180
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:8000/api/v1/health/ready
+          curl --fail --retry 5 --retry-connrefused http://127.0.0.1:5173/
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8000/mcp)" = 401
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
