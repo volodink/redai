@@ -1,0 +1,25 @@
+name: Bug report
+description: Report reproducible product or CI failures (not security vulnerabilities)
+title: "[Bug] "
+body:
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Commit, version or CI run
+  - type: textarea
+    id: logs
+    attributes:
+      label: Sanitized logs
+      description: Never include credentials, tokens or private customer data.

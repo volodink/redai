@@ -1,0 +1,27 @@
+name: Implementation task
+description: Traceable RedAI implementation work
+title: "[Task] "
+body:
+  - type: input
+    id: requirements
+    attributes:
+      label: Requirement IDs
+      description: REQ IDs from REQUIREMENTS.yaml
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria and negative cases
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: Dependencies, risks and open decisions
