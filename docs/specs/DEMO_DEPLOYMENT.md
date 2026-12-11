@@ -19,3 +19,7 @@ Caddy requests a publicly trusted IP certificate from Let's Encrypt with shortli
 Root only: /usr/local/sbin/redai-deploy rollback restores previous successful application commit using the same volumes. Deploy script attempts rollback on failed activation; no volume deletion. This is application rollback only, not database schema or data rollback. Review migrations before any future upgrade; no migration automation here. No production backup, HA, monitoring or guaranteed TLS issuance yet. CI validates configuration and static build; actual server bootstrap, firewall, ACME and access remain unverified until owner runs them. Installed deployment scripts are root-owned and intentionally not self-updated from remote code; review and reinstall manually when changed.
 
 References: https://letsencrypt.org/2026/01/15/6day-and-ip-general-availability ; https://caddyserver.com/docs/caddyfile/directives/tls ; https://docs.docker.com/engine/install/ubuntu/
+
+## IP-literal TLS troubleshooting
+
+The first demo certificate was issued successfully, but IP-literal curl connections returned a TLS internal error until `default_sni {$DEMO_SITE}` was configured. The operator verified HTTP/2 401 over trusted HTTPS after adding this setting. Keep certificate verification enabled. This confirms anonymous denial, not authenticated browser or CI deployment success. If initial deployment failed before creating the current release symlink, rerun the normal deployment after merging this fix; do not mark a failed release successful manually.

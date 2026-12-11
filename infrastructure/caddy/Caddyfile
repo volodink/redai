@@ -1,5 +1,7 @@
 {
     admin off
+    # IP-literal clients commonly omit TLS SNI.
+    default_sni {$DEMO_SITE}
     auto_https disable_redirects
 }
 http://{$DEMO_SITE} {
