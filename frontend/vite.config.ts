@@ -9,6 +9,9 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
-    proxy: { "/api/v1/health": { target: "http://api:8000", changeOrigin: true } },
+    proxy: {
+      "/api/v1/health": { target: "http://api:8000", changeOrigin: true },
+      "/api/v1/auth": { target: "http://api:8000", changeOrigin: true },
+    },
   },
 });

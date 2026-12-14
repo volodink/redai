@@ -42,6 +42,7 @@ services:
     environment:
       DATABASE_URL: postgresql://redai:${POSTGRES_PASSWORD:?required}@postgres:5432/redai
       REDIS_URL: redis://redis:6379/0
+      REDAI_IDENTITY_ORIGIN: https://${DEMO_SITE:?required}
       REDAI_DEV_MCP_ENABLED: "false"
       REDAI_DEV_MCP_TOKEN: ""
     depends_on:

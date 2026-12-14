@@ -39,6 +39,7 @@ services:
     environment:
       DATABASE_URL: postgresql://redai:${POSTGRES_PASSWORD}@postgres:5432/redai
       REDIS_URL: redis://redis:6379/0
+      REDAI_IDENTITY_ORIGIN: ${REDAI_IDENTITY_ORIGIN:-http://localhost:5173}
       REDAI_DEV_MCP_ENABLED: ${REDAI_DEV_MCP_ENABLED:-false}
       REDAI_DEV_MCP_TOKEN: ${REDAI_DEV_MCP_TOKEN:-}
     depends_on:

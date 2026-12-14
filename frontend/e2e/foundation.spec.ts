@@ -4,6 +4,9 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/api/v1/health/live", route =>
     route.fulfill({ json: { status: "ok" } })
   );
+  await page.route("**/api/v1/auth/me", route => route.fulfill({ json: {
+    id: "fixture-user", email: "fixture@example.test", display_name: "Fixture User", is_admin: false,
+  } }));
   await page.goto("/");
 });
 

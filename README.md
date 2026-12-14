@@ -4,7 +4,7 @@
 
 RedAI is a standalone application inspired by Redmine's depth and modern Jira-like interaction patterns. It is not a Redmine plugin, a Jira plugin, or a hosted AI service. MCP and REST are first-class interfaces from day zero.
 
-> Status: Phase 0 engineering slice. Development scaffold only; runtime checks and review required. No product data workflows yet. Capacity, security and recovery targets are not verified claims.
+> Status: Phase 1 local identity slice. Local login is under review; no project or issue workflows yet. Capacity, security and recovery targets are not verified claims.
 
 ## Start here
 
@@ -25,4 +25,4 @@ License: [GNU AGPL v3](LICENSE). Product name and logo are working branding; cle
 
 ## Development
 
-See [Phase 0 setup and limitations](docs/specs/PHASE_0.md). Local Compose only; no production deployment.
+See [Phase 0 setup and limitations](docs/specs/PHASE_0.md). See also [local identity](docs/specs/LOCAL_IDENTITY.md) and [protected demo deployment](docs/specs/DEMO_DEPLOYMENT.md). No production readiness claim.
