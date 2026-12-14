@@ -12,6 +12,7 @@ export default defineConfig({
     proxy: {
       "/api/v1/health": { target: "http://api:8000", changeOrigin: true },
       "/api/v1/auth": { target: "http://api:8000", changeOrigin: true },
+      "/api/v1/admin/access": { target: "http://api:8000", changeOrigin: true },
       "/api/v1/admin/users": { target: "http://api:8000", changeOrigin: true },
     },
   },

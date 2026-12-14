@@ -13,6 +13,8 @@ from pydantic import BaseModel
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 
+from redai.access_admin import migrate_access
+from redai.access_admin_http import access_router
 from redai.application import foundation_info
 from redai.auth import DevGate
 from redai.identity import migrate
@@ -81,6 +83,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise RuntimeError("Identity requires a database")
             migrate(config.database_url)
             migrate_admin(config.database_url)
+            migrate_access(config.database_url)
         async with server.session_manager.run():
             yield
 
@@ -96,6 +99,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(identity_router(config.database_url, config.identity_origin))
     app.include_router(admin_router(config.database_url, config.identity_origin))
+    app.include_router(access_router(config.database_url, config.identity_origin))
 
     @app.get("/api/v1/health/live", response_model=Status)
     def live() -> Status:

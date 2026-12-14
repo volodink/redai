@@ -3,6 +3,7 @@ import { CalendarDays, Clock, Folder, House, LayoutGrid, ListTodo, PanelLeft, Se
 import { Button } from "./components/ui/button";
 import { LoginPanel, ProfileControl, useIdentity } from "./Identity";
 import { UserAdmin } from "./UserAdmin";
+import { AccessAdmin } from "./AccessAdmin";
 import { useTranslation } from "react-i18next";
 import "./i18n";
 const themes = ["synthwave", "light", "dark", "hybrid"] as const;
@@ -25,6 +26,7 @@ function initialTheme(): Theme {
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
   const [view, setView] = useState<"home" | "admin">("home");
+  const [adminTab, setAdminTab] = useState<"users" | "group" | "role">("users");
   const { auth, authenticated, signedOut } = useIdentity();
   const adminUser = auth.kind === "authenticated" && auth.user.is_admin ? auth.user : null;
   const adminView = view === "admin" && adminUser !== null;
@@ -84,7 +86,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-language">{t("language")}</label><select id="redai-language" value={locale} onChange={e => { void i18n.changeLanguage(e.target.value); }}><option value="en">EN</option><option value="ru">RU</option><option value="lv">LV</option></select></div>
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-theme">{t("theme")}</label><select id="redai-theme" value={theme} onChange={e => setTheme(e.target.value as Theme)}>{themes.map(v => <option key={v} value={v}>{t(v)}</option>)}</select></div>
-            {auth.kind === "authenticated" && <ProfileControl user={auth.user} onLogout={() => { setView("home"); signedOut(); }} />}
+            {auth.kind === "authenticated" && <ProfileControl user={auth.user} onLogout={() => { setView("home"); setAdminTab("users"); signedOut(); }} />}
           </div>
         </header>
         <section className="p-5">
@@ -95,7 +97,12 @@ export function App() {
           {auth.kind === "checking" && <p>{t("checkingIdentity")}</p>}
           {auth.kind === "unavailable" && <p role="alert">{t("identityUnavailable")}</p>}
           {auth.kind === "anonymous" && <LoginPanel onLogin={authenticated} />}
-          {adminView && adminUser && <UserAdmin actorId={adminUser.id} />}
+          {adminView && adminUser && <div className="space-y-4">
+            <nav aria-label={t("adminSection")} className="flex flex-wrap gap-2">
+              {(["users", "group", "role"] as const).map(tab => <Button key={tab} type="button" variant={adminTab === tab ? "default" : "outline"} aria-pressed={adminTab === tab} onClick={() => setAdminTab(tab)}>{t(tab === "users" ? "adminUsers" : tab === "group" ? "accessGroups" : "accessRoles")}</Button>)}
+            </nav>
+            {adminTab === "users" ? <UserAdmin actorId={adminUser.id} /> : <AccessAdmin key={adminTab} kind={adminTab} />}
+          </div>}
           {auth.kind === "authenticated" && !adminView && <div className="surface rounded-lg border border-[var(--border)]">
             <div className="flex flex-wrap gap-5 border-b border-[var(--border)] px-4 py-3 text-sm">
               {[t("table"),t("kanban"),t("gantt"),t("calendar")].map(v => <span className="opacity-80" key={v}>{v}</span>)}

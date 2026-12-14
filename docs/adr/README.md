@@ -15,4 +15,6 @@ Accepted means the product direction was selected during discovery; proposed imp
 
 | [0008](0008-user-admin.md) | Proposed | User administration and global privilege |
 
+| [0009](0009-access-catalog.md) | Proposed | Groups and project role templates |
+
 See [open decisions](../OPEN_DECISIONS.md). New ADRs: context, options, decision, consequences, status, requirement IDs and date.

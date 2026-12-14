@@ -38,7 +38,7 @@ https://{$DEMO_SITE} {
                 header_up -Authorization
             }
         }
-        @user_admin path /api/v1/admin/users /api/v1/admin/users/*
+        @user_admin path /api/v1/admin/users /api/v1/admin/users/* /api/v1/admin/access/*
         handle @user_admin {
             request_body {
                 max_size 16KB

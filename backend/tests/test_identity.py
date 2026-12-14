@@ -9,6 +9,8 @@ from fastapi.testclient import TestClient
 from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
+from redai.access_admin import migrate_access
+from redai.access_policy import ProjectGrant, project_allows
 from redai.identity import (
     IdentityService,
     InvalidIdentity,
@@ -307,3 +309,122 @@ def test_admin_unknown_revision(database: str) -> None:
         conn.execute("INSERT INTO redai_admin_schema_revision(revision) VALUES (99)")
     with pytest.raises(RuntimeError, match="Unknown administration schema revision"):
         migrate_admin(database)
+
+
+def test_project_policy_denies_unknown_inactive_and_cross_project() -> None:
+    user, group, project, other, stranger = (uuid4() for _ in range(5))
+    grants = [
+        ProjectGrant(project, user, False, frozenset({"project.view"})),
+        ProjectGrant(project, group, True, frozenset({"issue.create"})),
+        ProjectGrant(other, user, False, frozenset({"project.edit"})),
+        ProjectGrant(project, stranger, False, frozenset({"issue.edit"})),
+    ]
+
+    def allowed(permission: str, active: bool = True, admin: bool = False) -> bool:
+        return project_allows(
+            active=active, global_admin=admin, user_id=user, group_ids=frozenset({group}),
+            project_id=project, permission=permission, grants=grants,
+        )
+
+    assert allowed("project.view") and allowed("issue.create")
+    assert not allowed("project.edit") and not allowed("issue.edit")
+    assert not allowed("unknown", admin=True)
+    assert not allowed("project.view", active=False, admin=True)
+    assert allowed("project.edit", admin=True)
+    assert not project_allows(
+        active=True, global_admin=False, user_id=user, group_ids=frozenset(),
+        project_id=project, permission="issue.create", grants=grants,
+    )
+
+
+def test_access_catalog_permissions_and_audit(database: str) -> None:
+    actor = IdentityService(database).create_admin(EMAIL, "Fixture", PASSWORD)
+    migrate_access(database)
+    migrate_access(database)
+    migrate(database)
+    config = Settings(database_url=database, identity_origin=ORIGIN)
+    path = "/api/v1/admin/access"
+    with (
+        TestClient(create_app(config), base_url=ORIGIN) as admin,
+        TestClient(create_app(config), base_url=ORIGIN) as member,
+    ):
+        assert admin.get(path + "/group").status_code == 401
+        assert admin.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": EMAIL, "password": PASSWORD,
+        }).status_code == 200
+        created = admin.post("/api/v1/admin/users", headers=HEADERS, json={
+            "email": "groupmember@example.test", "display_name": "Member",
+            "password": PASSWORD,
+        })
+        assert created.status_code == 201
+        member_id = created.json()["id"]
+        assert member.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": "groupmember@example.test", "password": PASSWORD,
+        }).status_code == 200
+        payload = {"name": "Engineering", "member_ids": [member_id]}
+        assert member.get(path + "/group").status_code == 403
+        assert member.post(path + "/group", headers=HEADERS, json=payload).status_code == 403
+        assert admin.post(path + "/group", json=payload).status_code == 403
+        group = admin.post(path + "/group", headers=HEADERS, json=payload)
+        assert group.status_code == 201
+        assert group.json()["member_ids"] == [member_id]
+        assert admin.get(path + "/group").json()["items"] == [group.json()]
+        target = path + "/group/" + group.json()["id"]
+        assert member.put(target, headers=HEADERS, json={
+            **payload, "revision": 1,
+        }).status_code == 403
+        assert admin.post(path + "/group", headers=HEADERS, json={
+            **payload, "name": "engineering",
+        }).status_code == 409
+        assert admin.post(path + "/group", headers=HEADERS, json={
+            "name": "Missing", "member_ids": [str(uuid4())],
+        }).status_code == 422
+        role = admin.post(path + "/role", headers=HEADERS, json={
+            "name": "Developer", "permissions": ["project.view", "issue.create"],
+        })
+        assert role.status_code == 201
+        assert admin.post(path + "/role", headers=HEADERS, json={
+            "name": "Invalid", "permissions": ["admin.all"],
+        }).status_code == 422
+        assert admin.post(path + "/role", headers=HEADERS, json={
+            "name": "Wrong kind", "member_ids": [member_id],
+        }).status_code == 422
+        assert admin.post(path + "/group", headers=HEADERS, json={
+            "name": "Wrong kind", "permissions": ["project.view"],
+        }).status_code == 422
+        assert admin.put(path + "/role/" + group.json()["id"], headers=HEADERS, json={
+            "name": "Wrong kind", "revision": 1,
+        }).status_code == 404
+        update = admin.put(target, headers=HEADERS, json={
+            "name": "Engineering team", "revision": 1, "member_ids": [],
+        })
+        assert update.status_code == 200
+        assert update.json()["member_ids"] == [] and update.json()["revision"] == 2
+        assert admin.put(target, headers=HEADERS, json={
+            **payload, "revision": 1,
+        }).status_code == 409
+        role_update = admin.put(path + "/role/" + role.json()["id"], headers=HEADERS, json={
+            "name": "Reader", "revision": 1, "permissions": ["project.view"],
+        })
+        assert role_update.status_code == 200
+        assert role_update.json()["permissions"] == ["project.view"]
+        assert member.get("/api/v1/auth/me").json()["is_admin"] is False
+        assert member.get(path + "/role").status_code == 403
+    with psycopg.connect(database) as conn:
+        events = conn.execute("""
+            SELECT actor_id, before_data, after_data FROM access_audit_event
+            ORDER BY occurred_at
+        """).fetchall()
+        assert len(events) == 4 and all(event[0] == actor.id for event in events)
+        assert events[0][1] is None
+        assert events[2][1]["member_ids"] == [member_id]
+        assert events[2][2]["member_ids"] == []
+        assert PASSWORD not in str(events)
+
+
+def test_access_unknown_revision(database: str) -> None:
+    migrate_access(database)
+    with psycopg.connect(database) as conn:
+        conn.execute("INSERT INTO redai_access_schema_revision VALUES (99)")
+    with pytest.raises(RuntimeError, match="Unknown access schema revision"):
+        migrate_access(database)
