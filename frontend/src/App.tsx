@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
-import { CalendarDays, Clock, Folder, House, LayoutGrid, ListTodo, PanelLeft, Settings } from "lucide-react";
+import { CalendarDays, Clock, Folder, House, LayoutGrid, ListTodo, PanelLeft, Settings, Shield } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { LoginPanel, ProfileControl, useIdentity } from "./Identity";
+import { UserAdmin } from "./UserAdmin";
 import { useTranslation } from "react-i18next";
 import "./i18n";
 const themes = ["synthwave", "light", "dark", "hybrid"] as const;
@@ -23,7 +24,10 @@ function initialTheme(): Theme {
 
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
+  const [view, setView] = useState<"home" | "admin">("home");
   const { auth, authenticated, signedOut } = useIdentity();
+  const adminUser = auth.kind === "authenticated" && auth.user.is_admin ? auth.user : null;
+  const adminView = view === "admin" && adminUser !== null;
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const [collapsed, setCollapsed] = useState(() => window.matchMedia("(max-width: 640px)").matches);
@@ -57,34 +61,42 @@ export function App() {
           <span className="brand rounded-md px-2 py-1">R</span>{!collapsed && "RedAI"}
         </div>
         <nav aria-label={t("navigation")} className="space-y-1">
-          {nav.map(([key, Icon]) => (
-            <div key={key} className={`flex items-center gap-3 rounded-md px-2 py-2 text-sm ${key === "home" ? "nav-active" : "opacity-80"}`} title={t(key)} aria-current={key === "home" ? "page" : undefined}>
+          {nav.map(([key, Icon]) => key === "home" ? (
+            <button key={key} type="button" className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-sm ${!adminView ? "nav-active" : "opacity-80"}`} title={t(key)} aria-current={!adminView ? "page" : undefined} onClick={() => setView("home")}>
+              <Icon size={18} aria-hidden />{!collapsed && t(key)}
+            </button>
+          ) : (
+            <div key={key} className={`flex items-center gap-3 rounded-md px-2 py-2 text-sm opacity-80`} title={t(key)}>
               <Icon size={18} aria-hidden />{!collapsed && t(key)}
             </div>
           ))}
+          {adminUser && <button type="button" className={`flex w-full items-center gap-3 rounded-md px-2 py-2 text-sm ${adminView ? "nav-active" : "opacity-80"}`} title={t("adminSection")} aria-label={t("adminSection")} aria-current={adminView ? "page" : undefined} onClick={() => setView("admin")}>
+            <Shield size={18} aria-hidden />{!collapsed && t("adminSection")}
+          </button>}
         </nav>
       </aside>
       <main className="min-w-0 flex-1">
         <header className="surface flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] px-4 py-3">
           <div className="flex items-center gap-3">
             <Button variant="outline" type="button" aria-label={t("collapse")} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}><PanelLeft size={17} /></Button>
-            <span className="text-sm">RedAI / {t("home")}</span>
+            <span className="text-sm">RedAI / {t(adminView ? "adminSection" : "home")}</span>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-language">{t("language")}</label><select id="redai-language" value={locale} onChange={e => { void i18n.changeLanguage(e.target.value); }}><option value="en">EN</option><option value="ru">RU</option><option value="lv">LV</option></select></div>
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-theme">{t("theme")}</label><select id="redai-theme" value={theme} onChange={e => setTheme(e.target.value as Theme)}>{themes.map(v => <option key={v} value={v}>{t(v)}</option>)}</select></div>
-            {auth.kind === "authenticated" && <ProfileControl user={auth.user} onLogout={signedOut} />}
+            {auth.kind === "authenticated" && <ProfileControl user={auth.user} onLogout={() => { setView("home"); signedOut(); }} />}
           </div>
         </header>
         <section className="p-5">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-semibold">{t("foundation")}</h1>
+            <h1 className="text-2xl font-semibold">{t(adminView ? "adminSection" : "foundation")}</h1>
             <span role="status" className="rounded-full border border-[var(--border)] px-3 py-1 text-xs">{t(status)}</span>
           </div>
           {auth.kind === "checking" && <p>{t("checkingIdentity")}</p>}
           {auth.kind === "unavailable" && <p role="alert">{t("identityUnavailable")}</p>}
           {auth.kind === "anonymous" && <LoginPanel onLogin={authenticated} />}
-          {auth.kind === "authenticated" && <div className="surface rounded-lg border border-[var(--border)]">
+          {adminView && adminUser && <UserAdmin actorId={adminUser.id} />}
+          {auth.kind === "authenticated" && !adminView && <div className="surface rounded-lg border border-[var(--border)]">
             <div className="flex flex-wrap gap-5 border-b border-[var(--border)] px-4 py-3 text-sm">
               {[t("table"),t("kanban"),t("gantt"),t("calendar")].map(v => <span className="opacity-80" key={v}>{v}</span>)}
             </div>

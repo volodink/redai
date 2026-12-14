@@ -73,6 +73,15 @@ def hash_password(password: str) -> str:
     return f"scrypt-v1:{salt.hex()}:{_derive(password, salt).hex()}"
 
 
+def hash_password_bounded(password: str) -> str:
+    if not _KDF_SLOTS.acquire(blocking=False):
+        raise LoginThrottled
+    try:
+        return hash_password(password)
+    finally:
+        _KDF_SLOTS.release()
+
+
 def password_matches(password: str, encoded: str) -> bool:
     if not 1 <= len(password) <= 256:
         return False
@@ -243,7 +252,7 @@ class IdentityService:
                 row = conn.execute(
                     """
                     SELECT id, email, display_name, password_hash, is_active, is_admin
-                    FROM identity_user WHERE email = %s
+                    FROM identity_user WHERE email = %s FOR UPDATE
                     """,
                     (canonical,),
                 ).fetchone()

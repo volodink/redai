@@ -23,7 +23,7 @@ def main() -> int:
     try:
         migrate(database_url)
         if args.command == "create-admin":
-            password = getpass.getpass("New administrator password: ")
+            password = getpass.getpass("New administrator password (15–256 characters): ")
             if password != getpass.getpass("Confirm password: "):
                 print("Passwords do not match")
                 return 1
@@ -32,8 +32,14 @@ def main() -> int:
         else:
             print("Identity schema ready")
         return 0
-    except (InvalidIdentity, psycopg.Error, RuntimeError):
-        print("Operation failed; check input, database availability or existing account")
+    except InvalidIdentity as exc:
+        print(f"Invalid input: {exc}")
+        return 1
+    except psycopg.errors.UniqueViolation:
+        print("An account with that email already exists")
+        return 1
+    except (psycopg.Error, RuntimeError):
+        print("Operation failed; check database availability or schema revision")
         return 1
 
 

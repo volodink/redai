@@ -22,6 +22,7 @@ from redai.identity import (
 from redai.identity_http import COOKIE
 from redai.main import create_app
 from redai.settings import Settings
+from redai.user_admin import UserAdminService, migrate_admin
 
 ORIGIN = "https://demo.example.test"
 PASSWORD = "synthetic-password-for-ci"
@@ -179,3 +180,130 @@ def test_unknown_revision(database: str) -> None:
         conn.execute("INSERT INTO redai_schema_revision(revision) VALUES (99)")
     with pytest.raises(RuntimeError, match="Unknown schema revision"):
         migrate(database)
+
+
+def test_administration_permissions_and_lifecycle(database: str) -> None:
+    service = IdentityService(database)
+    actor = service.create_admin(EMAIL, "Fixture Admin", PASSWORD)
+    migrate_admin(database)
+    migrate_admin(database)
+    # Base revision remains readable by the previous local identity release.
+    migrate(database)
+    config = Settings(database_url=database, identity_origin=ORIGIN)
+    path = "/api/v1/admin/users"
+    payload = {
+        "email": "member@example.test", "display_name": "Member",
+        "is_admin": False, "is_active": True, "password": PASSWORD,
+    }
+    with (
+        TestClient(create_app(config), base_url=ORIGIN) as admin,
+        TestClient(create_app(config), base_url=ORIGIN) as member,
+    ):
+        assert admin.get(path).status_code == 401
+        assert admin.post(path, headers=HEADERS, json=payload).status_code == 401
+        assert admin.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": EMAIL, "password": PASSWORD,
+        }).status_code == 200
+        assert admin.post(path, json=payload).status_code == 403
+        assert admin.post(path, headers=HEADERS, json={
+            **payload, "password": "short",
+        }).status_code == 422
+        assert admin.post(path, headers=HEADERS, json={
+            **payload, "email": "invalid",
+        }).status_code == 422
+        created = admin.post(path, headers=HEADERS, json=payload)
+        assert created.status_code == 201
+        user = created.json()
+        assert user["revision"] == 1 and not user["is_admin"]
+        assert PASSWORD not in created.text and "password_hash" not in created.text
+        target = path + "/" + user["id"]
+        assert admin.post(path, headers=HEADERS, json=payload).status_code == 409
+        listing = admin.get(path, params={"limit": 1})
+        assert listing.status_code == 200 and listing.json()["next_offset"] == 1
+        assert len(admin.get(path).json()["items"]) == 2
+        assert admin.get(path, params={"limit": 101}).status_code == 422
+        assert member.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": payload["email"], "password": PASSWORD,
+        }).status_code == 200
+        member_token = member.cookies.get(COOKIE)
+        assert member_token is not None
+        assert member.get(path).status_code == 403
+        assert member.post(path, headers=HEADERS, json={
+            **payload, "is_admin": True,
+        }).status_code == 403
+        changes = {key: value for key, value in payload.items() if key != "password"}
+        changes["revision"] = 1
+        assert member.put(target, headers=HEADERS, json={
+            **changes, "is_admin": True,
+        }).status_code == 403
+        assert admin.put(path + "/" + str(actor.id), headers=HEADERS, json={
+            **changes, "is_active": False,
+        }).status_code == 409
+        assert admin.put(path + "/" + str(uuid4()), headers=HEADERS, json=changes
+                         ).status_code == 404
+        assert admin.put(target, headers=HEADERS, json={
+            **changes, "email": EMAIL,
+        }).status_code == 409
+        edit = admin.put(target, headers=HEADERS, json={
+            **changes, "display_name": "Renamed",
+        })
+        assert edit.status_code == 200 and edit.json()["revision"] == 2
+        assert member.get("/api/v1/auth/me").json()["display_name"] == "Renamed"
+        assert admin.put(target, headers=HEADERS, json=changes).status_code == 409
+        blocked = admin.put(target, headers=HEADERS, json={
+            **changes, "revision": 2, "is_active": False,
+        })
+        assert blocked.status_code == 200 and not blocked.json()["is_active"]
+        assert member.get("/api/v1/auth/me").status_code == 401
+        assert service.principal(member_token) is None
+        assert member.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": payload["email"], "password": PASSWORD,
+        }).status_code == 401
+        reset_password = "new-synthetic-password"
+        enabled = admin.put(target, headers=HEADERS, json={
+            **changes, "revision": 3, "password": reset_password,
+        })
+        assert enabled.status_code == 200 and enabled.json()["is_active"]
+        assert member.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": payload["email"], "password": reset_password,
+        }).status_code == 200
+        elevated = admin.put(target, headers=HEADERS, json={
+            **changes, "revision": 4, "is_admin": True,
+        })
+        assert elevated.status_code == 200
+        assert member.get(path).status_code == 401
+        assert member.post("/api/v1/auth/login", headers=HEADERS, json={
+            "email": payload["email"], "password": reset_password,
+        }).status_code == 200
+        assert member.get(path).status_code == 200
+        assert admin.put(target, headers=HEADERS, json={
+            **changes, "revision": 5, "is_admin": False,
+        }).status_code == 200
+        assert member.get(path).status_code == 401
+        assert admin.post("/api/v1/auth/logout", headers=HEADERS).status_code == 204
+        assert admin.get(path).status_code == 401
+    with psycopg.connect(database) as conn:
+        events = conn.execute("""
+            SELECT actor_id, event_type, before_data, after_data, password_changed
+            FROM identity_admin_audit_event ORDER BY occurred_at
+        """).fetchall()
+        assert len(events) == 6 and all(event[0] == actor.id for event in events)
+        assert events[0][1] == "user_created" and events[0][2] is None
+        assert events[1][2]["display_name"] == "Member"
+        assert events[1][3]["display_name"] == "Renamed"
+        assert events[3][4] is True and events[4][4] is False
+        for event in events:
+            assert PASSWORD not in str(event) and reset_password not in str(event)
+            assert "password_hash" not in str(event)
+    with pytest.raises(InvalidIdentity):
+        session = service.login(EMAIL, PASSWORD)
+        assert session is not None
+        UserAdminService(database).list_users(session.token, limit=101)
+
+
+def test_admin_unknown_revision(database: str) -> None:
+    migrate_admin(database)
+    with psycopg.connect(database) as conn:
+        conn.execute("INSERT INTO redai_admin_schema_revision(revision) VALUES (99)")
+    with pytest.raises(RuntimeError, match="Unknown administration schema revision"):
+        migrate_admin(database)

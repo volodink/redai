@@ -38,6 +38,15 @@ https://{$DEMO_SITE} {
                 header_up -Authorization
             }
         }
+        @user_admin path /api/v1/admin/users /api/v1/admin/users/*
+        handle @user_admin {
+            request_body {
+                max_size 16KB
+            }
+            reverse_proxy api:8000 {
+                header_up -Authorization
+            }
+        }
         @blocked path /api /api/* /mcp /mcp/* /docs /redoc /openapi.json
         respond @blocked 404
         root * /srv
