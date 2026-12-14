@@ -8,7 +8,7 @@
   "settings": "Iestatījumi",
   "foundation": "Darba vide",
   "empty": "Projektu dati vēl nav pieejami.",
-  "detail": "Šī ir Phase 0 saskarne. Autentifikācija, projekti un uzdevumi sekos.",
+  "detail": "Vietējā autentifikācija ir pieejama. Tālāk — projekti un uzdevumi.",
   "theme": "Motīvs",
   "language": "Valoda",
   "live": "API pieejams",
@@ -22,5 +22,17 @@
   "dark": "Tumšs",
   "hybrid": "Hibrīds",
   "synthwave": "SynthWave ’84",
-  "navigation": "Galvenā navigācija"
+  "navigation": "Galvenā navigācija",
+  "signIn": "Pierakstīties",
+  "signingIn": "Pierakstīšanās…",
+  "signOut": "Izrakstīties",
+  "email": "E-pasts",
+  "password": "Parole",
+  "administrator": "Administrators",
+  "localLoginHint": "Izmantojiet vietējo RedAI kontu. Pirmo administratoru izveido operators.",
+  "invalidCredentials": "Nepareizs e-pasts vai parole.",
+  "tryLater": "Pārāk daudz mēģinājumu. Mēģiniet vēlāk.",
+  "identityUnavailable": "Autentifikācijas pakalpojums nav pieejams. Mēģiniet vēlāk.",
+  "checkingIdentity": "Sesijas pārbaude…",
+  "logoutFailed": "Neizdevās izrakstīties. Mēģiniet vēlreiz."
 }

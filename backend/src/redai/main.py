@@ -6,6 +6,7 @@ from typing import Literal
 import psycopg
 import redis
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from mcp.server.fastmcp import FastMCP
 from mcp.server.transport_security import TransportSecuritySettings
 from pydantic import BaseModel
@@ -14,6 +15,8 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from redai.application import foundation_info
 from redai.auth import DevGate
+from redai.identity import migrate
+from redai.identity_http import identity_router
 from redai.settings import Settings
 
 
@@ -71,10 +74,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+        if config.identity_origin:
+            if not config.database_url:
+                raise RuntimeError("Identity requires a database")
+            migrate(config.database_url)
         async with server.session_manager.run():
             yield
 
     app = FastAPI(title="RedAI", version="0.1.0", lifespan=lifespan)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_: Request, __: RequestValidationError) -> JSONResponse:
+        # Never reflect malformed credential input in validation responses.
+        return JSONResponse(
+            {"detail": "Invalid request"}, status_code=422,
+            headers={"Cache-Control": "no-store"},
+        )
+
+    app.include_router(identity_router(config.database_url, config.identity_origin))
 
     @app.get("/api/v1/health/live", response_model=Status)
     def live() -> Status:

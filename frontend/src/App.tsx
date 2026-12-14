@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CalendarDays, Clock, Folder, House, LayoutGrid, ListTodo, PanelLeft, Settings } from "lucide-react";
 import { Button } from "./components/ui/button";
+import { LoginPanel, ProfileControl, useIdentity } from "./Identity";
 import { useTranslation } from "react-i18next";
 import "./i18n";
 const themes = ["synthwave", "light", "dark", "hybrid"] as const;
@@ -22,6 +23,7 @@ function initialTheme(): Theme {
 
 export function App() {
   const [theme, setTheme] = useState(initialTheme);
+  const { auth, authenticated, signedOut } = useIdentity();
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "en";
   const [collapsed, setCollapsed] = useState(() => window.matchMedia("(max-width: 640px)").matches);
@@ -71,6 +73,7 @@ export function App() {
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-language">{t("language")}</label><select id="redai-language" value={locale} onChange={e => { void i18n.changeLanguage(e.target.value); }}><option value="en">EN</option><option value="ru">RU</option><option value="lv">LV</option></select></div>
             <div className="flex items-center gap-2 text-sm"><label htmlFor="redai-theme">{t("theme")}</label><select id="redai-theme" value={theme} onChange={e => setTheme(e.target.value as Theme)}>{themes.map(v => <option key={v} value={v}>{t(v)}</option>)}</select></div>
+            {auth.kind === "authenticated" && <ProfileControl user={auth.user} onLogout={signedOut} />}
           </div>
         </header>
         <section className="p-5">
@@ -78,7 +81,10 @@ export function App() {
             <h1 className="text-2xl font-semibold">{t("foundation")}</h1>
             <span role="status" className="rounded-full border border-[var(--border)] px-3 py-1 text-xs">{t(status)}</span>
           </div>
-          <div className="surface rounded-lg border border-[var(--border)]">
+          {auth.kind === "checking" && <p>{t("checkingIdentity")}</p>}
+          {auth.kind === "unavailable" && <p role="alert">{t("identityUnavailable")}</p>}
+          {auth.kind === "anonymous" && <LoginPanel onLogin={authenticated} />}
+          {auth.kind === "authenticated" && <div className="surface rounded-lg border border-[var(--border)]">
             <div className="flex flex-wrap gap-5 border-b border-[var(--border)] px-4 py-3 text-sm">
               {[t("table"),t("kanban"),t("gantt"),t("calendar")].map(v => <span className="opacity-80" key={v}>{v}</span>)}
             </div>
@@ -87,7 +93,7 @@ export function App() {
               <h2 className="font-semibold">{t("empty")}</h2>
               <p className="max-w-md text-sm text-[var(--muted-foreground)]">{t("detail")}</p>
             </div>
-          </div>
+          </div>}
         </section>
       </main>
     </div>

@@ -8,7 +8,7 @@
   "settings": "Settings",
   "foundation": "Foundation workspace",
   "empty": "Project data is not available yet.",
-  "detail": "This is the Phase 0 interface shell. Authentication, projects and issues are next.",
+  "detail": "Local identity is available. Projects and issues are next.",
   "theme": "Theme",
   "language": "Language",
   "live": "API online",
@@ -22,5 +22,17 @@
   "dark": "Dark",
   "hybrid": "Hybrid",
   "synthwave": "SynthWave ’84",
-  "navigation": "Main navigation"
+  "navigation": "Main navigation",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "signOut": "Sign out",
+  "email": "Email",
+  "password": "Password",
+  "administrator": "Administrator",
+  "localLoginHint": "Use your local RedAI account. An operator provisions the first administrator.",
+  "invalidCredentials": "Incorrect email or password.",
+  "tryLater": "Too many attempts. Try again later.",
+  "identityUnavailable": "Identity service is unavailable. Try again later.",
+  "checkingIdentity": "Checking your session…",
+  "logoutFailed": "Could not sign out. Try again."
 }

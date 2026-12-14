@@ -11,4 +11,6 @@ Accepted means the product direction was selected during discovery; proposed imp
 | [0005](0005-phase-0-toolchain.md) | Proposed | First engineering slice and temporary dev gate |
 | [0006](0006-seaweedfs-storage.md) | Development default | SeaweedFS replaces MinIO; standard S3 contract retained |
 
+| [0007](0007-local-identity.md) | Proposed | First local identity, migration and session slice |
+
 See [open decisions](../OPEN_DECISIONS.md). New ADRs: context, options, decision, consequences, status, requirement IDs and date.
