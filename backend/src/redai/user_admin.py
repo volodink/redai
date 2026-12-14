@@ -104,7 +104,7 @@ def _snapshot(user: ManagedUser) -> dict[str, Any]:
     return data
 
 
-def _actor(conn: psycopg.Connection[dict[str, Any]], token: str) -> UUID:
+def require_admin(conn: psycopg.Connection[dict[str, Any]], token: str) -> UUID:
     digest = token_digest(token)
     if digest is None:
         raise AdminUnauthenticated
@@ -153,7 +153,7 @@ class UserAdminService:
         with psycopg.connect(
             self.database_url, connect_timeout=5, row_factory=dict_row
         ) as conn:
-            _actor(conn, token)
+            require_admin(conn, token)
             if not 0 <= offset <= 10000 or not 1 <= limit <= 100:
                 raise InvalidIdentity("Invalid page")
             rows = conn.execute("""
@@ -171,7 +171,7 @@ class UserAdminService:
         ) as conn:
             # Serialize administrative writes, including competing role changes.
             conn.execute("SELECT pg_advisory_xact_lock(728341903)")
-            actor = _actor(conn, token)
+            actor = require_admin(conn, token)
             changes = _validated(changes)
             encoded = hash_password_bounded(password)
             result = ManagedUser(
@@ -197,7 +197,7 @@ class UserAdminService:
             self.database_url, connect_timeout=5, row_factory=dict_row
         ) as conn:
             conn.execute("SELECT pg_advisory_xact_lock(728341903)")
-            actor = _actor(conn, token)
+            actor = require_admin(conn, token)
             # This slice prohibits editing one's own account via admin routes.
             # Thus an authenticated active administrator always remains.
             if actor == target:
