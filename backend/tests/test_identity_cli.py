@@ -40,7 +40,9 @@ def test_cli_migrate_and_password_confirmation(monkeypatch: MonkeyPatch) -> None
         assert main() == 1
 
 
-def test_cli_safe_password_validation(monkeypatch: MonkeyPatch, capsys: CaptureFixture[str]) -> None:
+def test_cli_safe_password_validation(
+    monkeypatch: MonkeyPatch, capsys: CaptureFixture[str],
+) -> None:
     monkeypatch.setenv("DATABASE_URL", "fixture")
     monkeypatch.setattr(sys, "argv", [
         "identity_cli", "create-admin", "--email", "fixture@example.test", "--name", "Fixture",
