@@ -13,4 +13,6 @@ Accepted means the product direction was selected during discovery; proposed imp
 
 | [0007](0007-local-identity.md) | Proposed | First local identity, migration and session slice |
 
+| [0008](0008-user-admin.md) | Proposed | User administration and global privilege |
+
 See [open decisions](../OPEN_DECISIONS.md). New ADRs: context, options, decision, consequences, status, requirement IDs and date.
