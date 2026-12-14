@@ -33,7 +33,7 @@ async function errorKey(response: Response): Promise<string> {
   try {
     const data: unknown = await response.json();
     if (typeof data === "object" && data !== null && "detail" in data && typeof data.detail === "string")
-      return Object.hasOwn(errorKeys, data.detail) ? errorKeys[data.detail] : "adminError";
+      return Object.hasOwn(errorKeys, data.detail) ? (errorKeys[data.detail] ?? "adminError") : "adminError";
   } catch { /* do not display untrusted server body */ }
   return response.status === 401 || response.status === 403 ? "adminAccessDenied" : "adminError";
 }

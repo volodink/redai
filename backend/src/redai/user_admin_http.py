@@ -1,6 +1,5 @@
 """REST adapter for administration; every request is independently authorized."""
 from collections.abc import Callable
-from typing import TypeVar
 from uuid import UUID
 
 import psycopg
@@ -19,8 +18,6 @@ from redai.user_admin import (
     UserMissing,
     UserPage,
 )
-
-T = TypeVar("T")
 
 
 class UserInput(BaseModel):
@@ -47,7 +44,7 @@ def admin_router(database_url: str, origin: str) -> APIRouter:
     router = APIRouter(prefix="/api/v1/admin/users", tags=["user administration"])
     service = UserAdminService(database_url)
 
-    def invoke(request: Request, response: Response, action: Callable[[str], T]) -> T:
+    def invoke[T](request: Request, response: Response, action: Callable[[str], T]) -> T:
         if not database_url or not origin:
             raise HTTPException(503, "identity_unavailable", headers=NO_STORE)
         if request.method != "GET" and request.headers.getlist("origin") != [origin]:
